@@ -1,0 +1,659 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#cbb58b">
+<title>Loving Machine — BEYOND.STARS</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Special+Elite&display=swap" rel="stylesheet">
+
+<style>
+ :root {
+  --paper: #cbb58b;
+  --paper-light: #e4d3ad;
+  --ink: #302319;
+  --muted: #766047;
+  --red: #702b24;
+  --orange: #98552f;
+  --gold: #a77b35;
+  --line: rgba(57,39,25,.30);
+  --mono: 'DM Mono', monospace;
+  --serif: 'Playfair Display', serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  min-height:100vh; color:var(--ink); font-family:'DM Sans',sans-serif;
+  overflow-x:hidden; animation:fadeIn 1s ease both;
+  background-color:var(--paper);
+  background-image: radial-gradient(rgba(67,43,24,.20) .7px, transparent .7px),
+    radial-gradient(ellipse at 12% 8%, rgba(255,242,204,.42), transparent 35%),
+    radial-gradient(ellipse at 88% 78%, rgba(104,65,35,.13), transparent 42%),
+    linear-gradient(115deg, rgba(255,247,220,.16), transparent 42%, rgba(91,48,30,.09));
+  background-size:6px 6px,100% 100%,100% 100%,100% 100%;
+}
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+a { color:inherit; text-decoration:none; }
+button { font:inherit; }
+#universe { display:none; }
+nav {
+  min-height:76px; padding:0 7%; display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid var(--line); position:relative; z-index:5;
+  background:rgba(224,207,169,.88); backdrop-filter:blur(12px);
+}
+.logo { font-family:var(--mono); font-size:11px; letter-spacing:3px; font-weight:500; }
+.back { color:var(--muted); font-family:var(--mono); font-size:9px; letter-spacing:1.5px; transition:.25s; }
+.back:hover { color:var(--red); }
+main { width:88%; max-width:1120px; margin:auto; padding:52px 0 85px; }
+.top-label { display:flex; align-items:center; gap:12px; color:var(--red); font-family:var(--mono); font-size:9px; letter-spacing:2px; margin-bottom:30px; }
+.top-label:after { content:'✳  EST. 2026'; color:var(--muted); font-size:8px; margin-left:auto; letter-spacing:1.5px; }
+.player-layout { display:grid; grid-template-columns:minmax(250px,410px) 1fr; align-items:center; gap:76px; }
+.album-wrap { position:relative; padding:14px 14px 30px; background:var(--paper-light); border:1px solid rgba(75,48,35,.16); box-shadow:7px 9px 0 rgba(92,58,39,.12),0 22px 45px rgba(77,48,31,.13); transform:rotate(-1.3deg); }
+.album-wrap:before { content:' '; position:absolute; z-index:2; width:95px; height:24px; top:-11px; left:50%; transform:translateX(-50%) rotate(2deg); background:rgba(151,112,55,.55); box-shadow:0 1px 2px rgba(50,30,20,.08); }
+.album-wrap:after { content:'SIDE A  •  TV GIRL'; position:absolute; bottom:9px; left:0; right:0; text-align:center; font-family:var(--mono); font-size:8px; letter-spacing:2.5px; color:var(--muted); }
+.album-art { position:relative; width:100%; aspect-ratio:1; overflow:hidden; background:#b99d70; border:1px solid rgba(56,39,31,.15); }
+.album-art img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 8s ease,filter 1s ease; }
+.album-art.playing img { transform:scale(1.07); filter:saturate(1.08); }
+.album-art:after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,245,220,.12),transparent 45%,rgba(40,20,10,.18)); pointer-events:none; }
+.song-details { min-width:0; position:relative; }
+.song-details:before { content:'♫'; position:absolute; right:5%; top:-58px; color:rgba(112,43,36,.16); font-family:var(--serif); font-size:100px; transform:rotate(12deg); pointer-events:none; }
+.song-type { display:inline-block; color:var(--red); font-family:var(--mono); font-size:9px; letter-spacing:2.5px; margin-bottom:18px; padding:7px 10px; border:1px dashed rgba(112,43,36,.45); transform:rotate(-1deg); }
+.song-details h1 { font-family:var(--serif); font-size:clamp(55px,7vw,88px); font-weight:500; line-height:.94; letter-spacing:-2.5px; color:#302319; }
+.artist { color:var(--red); margin-top:17px; font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; }
+.song-description { max-width:420px; color:#6f573e; font-size:12px; line-height:2; margin-top:24px; }
+.stamp-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+.stamp { padding:6px 9px; border:1px solid rgba(112,43,36,.35); color:var(--red); font-family:var(--mono); font-size:8px; letter-spacing:1px; transform:rotate(-2deg); }
+.stamp:nth-child(2) { color:#8a633d; border-color:rgba(138,99,61,.4); transform:rotate(2deg); }
+.player-controls { margin-top:34px; padding:19px 18px 16px; background:rgba(232,216,181,.88); border:1px solid var(--line); box-shadow:0 7px 18px rgba(77,48,31,.06); }
+.time-row { display:flex; justify-content:space-between; color:var(--muted); font-family:var(--mono); font-size:9px; margin-bottom:9px; font-variant-numeric:tabular-nums; }
+.progress-track { position:relative; height:18px; display:flex; align-items:center; }
+.seek-bar { --seek-progress:0%; appearance:none; -webkit-appearance:none; width:100%; height:18px; margin:0; background:transparent; cursor:pointer; touch-action:pan-y; }
+.seek-bar::-webkit-slider-runnable-track { height:4px; border-radius:10px; background:linear-gradient(to right,var(--red) 0 var(--seek-progress),rgba(88,61,44,.18) var(--seek-progress) 100%); }
+.seek-bar::-moz-range-track { height:4px; border-radius:10px; background:rgba(88,61,44,.18); }
+.seek-bar::-moz-range-progress { height:4px; background:var(--red); }
+.seek-bar::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:12px; height:12px; margin-top:-4px; border:2px solid var(--paper-light); border-radius:50%; background:var(--red); box-shadow:0 0 0 1px var(--red); }
+.seek-bar::-moz-range-thumb { width:10px; height:10px; border:2px solid var(--paper-light); border-radius:50%; background:var(--red); box-shadow:0 0 0 1px var(--red); }
+.seek-bar:focus-visible { outline:1px solid var(--red); outline-offset:4px; border-radius:8px; }
+.controls { display:flex; align-items:center; gap:15px; margin-top:16px; }
+.play-button { width:48px; height:48px; border-radius:50%; border:0; background:var(--red); color:#eadbb9; font-size:17px; cursor:pointer; display:grid; place-items:center; transition:.25s; box-shadow:3px 4px 0 rgba(83,43,32,.18); }
+.play-button:hover { transform:translateY(-2px) scale(1.04); background:#87382d; }
+.play-label { font-family:var(--mono); font-size:9px; letter-spacing:2px; color:var(--ink); }
+.seek-buttons { display:flex; align-items:center; gap:8px; margin-left:auto; }
+.seek-button { border:1px solid var(--line); border-radius:3px; padding:7px 10px; color:var(--muted); background:rgba(255,255,255,.38); font-family:var(--mono); font-size:9px; cursor:pointer; transition:.2s; }
+.seek-button:hover { color:var(--red); border-color:var(--red); background:#e9d9b7; }
+.rhythm-button { display:inline-flex; align-items:center; justify-content:center; gap:12px; margin-top:23px; padding:14px 19px; border:1px solid var(--red); color:var(--red); background:rgba(112,43,36,.045); font-family:var(--mono); font-size:9px; letter-spacing:1.5px; transition:.3s; box-shadow:4px 4px 0 rgba(112,43,36,.10); }
+.rhythm-button:hover { background:var(--red); color:#eadbb9; transform:translate(-2px,-2px); box-shadow:6px 6px 0 rgba(112,43,36,.13); }
+.lyrics-section { margin-top:100px; padding:42px 44px; border:1px solid var(--line); background:rgba(224,207,169,.84); display:grid; grid-template-columns:.8fr 1.2fr; gap:55px; position:relative; box-shadow:0 12px 30px rgba(77,48,31,.05); }
+.lyrics-section:before { content:'CUT THIS OUT  ✂'; position:absolute; top:-10px; right:22px; padding:3px 8px; background:var(--paper); color:var(--muted); font-family:var(--mono); font-size:8px; letter-spacing:1px; }
+.lyrics-heading .eyebrow { color:var(--red); font-family:var(--mono); font-size:9px; letter-spacing:2px; }
+.lyrics-heading h2 { font-family:var(--serif); font-size:48px; font-weight:500; margin-top:12px; line-height:1.05; }
+.lyrics-heading h2 i { color:var(--red); }
+.lyrics-heading p { color:var(--muted); font-size:11px; line-height:1.9; margin-top:13px; max-width:280px; }
+.lyrics-display { min-height:220px; display:flex; flex-direction:column; justify-content:center; gap:15px; position:relative; padding-left:25px; border-left:1px solid rgba(112,43,36,.3); }
+.lyric-section-label { color:var(--red); font-family:var(--mono); font-size:9px; letter-spacing:2px; margin-bottom:4px; text-transform:uppercase; }
+.lyric-line { font-family:var(--serif); font-size:clamp(31px,4.2vw,48px); font-weight:500; font-style:italic; letter-spacing:-.5px; color:rgba(56,39,31,.34); transition:opacity .32s ease,transform .32s ease,color .32s ease; line-height:1.15; opacity:0; transform:translateY(9px); text-wrap:pretty; }
+.lyric-line.visible { opacity:1; transform:translateY(0); color:var(--red); }
+.lyric-subline { color:var(--muted); font-size:11px; letter-spacing:.3px; line-height:1.8; opacity:0; transition:opacity .5s; }
+.lyric-subline.visible { opacity:1; }
+.lyric-progress-note { margin-top:12px; color:#826b4e; font-family:var(--mono); font-size:8px; letter-spacing:1.5px; }
+.decor-strip { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:55px; color:var(--muted); font-family:var(--mono); font-size:8px; letter-spacing:1.5px; }
+.decor-strip .rule { height:1px; flex:1; background:var(--line); }
+.bottom-note { text-align:center; color:var(--red); font-family:var(--mono); font-size:9px; letter-spacing:2px; margin-top:45px; }
+footer { border-top:1px solid var(--line); padding:23px; text-align:center; color:var(--muted); background:rgba(224,207,169,.88); font-family:var(--mono); font-size:8px; letter-spacing:2px; }
+@media(max-width:760px) {
+ nav { min-height:66px; padding:0 5%; }
+ .logo { font-size:9px; letter-spacing:2px; }
+ main { width:88%; padding:38px 0 65px; }
+ .top-label { font-size:8px; letter-spacing:1.3px; margin-bottom:25px; }
+ .top-label:after { font-size:7px; }
+ .player-layout { grid-template-columns:1fr; gap:35px; }
+ .album-wrap { width:min(88%,360px); margin:0 auto; }
+ .song-details { text-align:center; }
+ .song-details:before { right:0; top:-55px; font-size:75px; }
+ .song-details h1 { font-size:clamp(53px,13vw,76px); }
+ .song-description { margin:18px auto 0; }
+ .stamp-row { justify-content:center; }
+ .player-controls { margin-top:28px; text-align:left; }
+ .controls { justify-content:center; flex-wrap:wrap; gap:12px; }
+ .seek-buttons { margin-left:0; width:100%; justify-content:center; }
+ .rhythm-button { margin-top:25px; }
+ .lyrics-section { margin-top:75px; padding:35px 22px; grid-template-columns:1fr; gap:28px; text-align:center; }
+ .lyrics-heading h2 { font-size:42px; }
+ .lyrics-heading p { margin:10px auto 0; }
+ .lyrics-display { min-height:185px; padding:20px 0 0; border-left:0; border-top:1px solid rgba(112,43,36,.3); }
+ .bottom-note { margin-top:45px; line-height:2; font-size:8px; }
+ .decor-strip { margin-top:38px; font-size:7px; }
+}
+@media(max-width:360px) {
+ .song-details h1 { font-size:49px; }
+ .rhythm-button { padding:12px 13px; font-size:8px; }
+ .lyrics-section { padding-left:16px; padding-right:16px; }
+}
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+
+/* VINYL RECORD + COLLAGE DETAILS */
+.album-stack { position:relative; isolation:isolate; width:100%; }
+.vinyl-record {
+  position:absolute; z-index:-1; width:84%; aspect-ratio:1; left:19%; top:7%;
+  border-radius:50%; overflow:hidden;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(210,190,151,.15) 0 1px, rgba(0,0,0,0) 1px 4px),
+    radial-gradient(circle, #282522 0 28%, #090909 29% 100%);
+  border:1px solid #080706;
+  box-shadow:10px 13px 0 rgba(37,20,13,.24),0 22px 35px rgba(40,20,12,.23);
+  transform-origin:50% 50%;
+}
+.vinyl-record:before {
+  content:""; position:absolute; inset:5%; border-radius:50%;
+  border:1px solid rgba(225,207,169,.16);
+  box-shadow:inset 0 0 0 5px rgba(0,0,0,.15), inset 0 0 0 6px rgba(225,207,169,.08), inset 0 0 0 11px rgba(0,0,0,.16);
+  pointer-events:none;
+}
+.vinyl-label {
+  position:absolute; width:27%; aspect-ratio:1; left:50%; top:50%;
+  transform:translate(-50%,-50%); border-radius:50%;
+  display:grid; place-items:center; text-align:center; padding:5px;
+  color:#39251b; background:radial-gradient(circle,#e3c994 0 62%,#a44827 63% 67%,#d3b77f 68%);
+  font:6px var(--mono); letter-spacing:1px; line-height:1.5;
+  box-shadow:0 0 0 1px rgba(25,15,10,.7);
+}
+.vinyl-label strong { display:block; font:italic 10px var(--serif); letter-spacing:0; }
+.vinyl-spindle {
+  position:absolute; width:5px; height:5px; left:50%; top:50%;
+  transform:translate(-50%,-50%); border-radius:50%; background:#17120e;
+  box-shadow:0 0 0 1px rgba(245,222,177,.65);
+}
+.vinyl-record.playing { animation:vinylSpin 2.4s linear infinite; }
+@keyframes vinylSpin { to { transform:rotate(360deg); } }
+.album-wrap { z-index:1; }
+.album-wrap:after { content:'SIDE A  •  TV GIRL'; }
+.album-wrap:before { background:rgba(101,29,37,.72); }
+.album-stack:before {
+  content:"CUT / KEEP"; position:absolute; z-index:3; left:-22px; top:14%;
+  padding:7px 9px; color:#f0dfb8; background:var(--red);
+  font:8px var(--mono); letter-spacing:1.5px; transform:rotate(-9deg);
+  box-shadow:3px 4px 0 rgba(35,18,12,.18);
+}
+.album-stack:after {
+  content:"✳"; position:absolute; z-index:3; right:-16px; bottom:10%;
+  color:var(--orange); font-size:54px; transform:rotate(17deg);
+  text-shadow:2px 3px 0 rgba(50,25,15,.13); pointer-events:none;
+}
+.song-details:after {
+  content:"45 RPM  /  ORIGINAL PRESSING"; display:inline-block;
+  margin-top:22px; padding:7px 10px; color:#f0dfb8; background:var(--olive);
+  font:8px var(--mono); letter-spacing:1.5px; transform:rotate(1.8deg);
+  box-shadow:4px 4px 0 rgba(42,26,16,.16);
+}
+.song-type { background:rgba(255,239,204,.35); }
+.player-controls { border:1px solid rgba(45,27,17,.55); box-shadow:5px 6px 0 rgba(76,37,27,.13),0 10px 24px rgba(77,48,31,.10); }
+.lyrics-section { border:1px solid rgba(45,27,17,.5); box-shadow:8px 9px 0 rgba(89,46,29,.13),0 15px 35px rgba(77,48,31,.08); }
+.lyrics-section:after {
+  content:"✦  FOUND IN THE LINER NOTES  ✦"; position:absolute; left:22px; bottom:-12px;
+  padding:5px 9px; background:var(--orange); color:#f3e3bf;
+  font:7px var(--mono); letter-spacing:1.3px; transform:rotate(-1deg);
+}
+.decor-strip { color:#4d3424; }
+footer { color:#ead8b2; background:#39231b; border-color:#21140f; }
+@media(max-width:760px) {
+  .album-stack { width:min(88%,360px); margin:0 auto; }
+  .album-wrap { width:100%; }
+  .vinyl-record { width:83%; left:18%; top:8%; }
+  .album-stack:before { left:-12px; top:12%; font-size:7px; }
+  .album-stack:after { right:-12px; font-size:43px; }
+  .song-details:after { margin-top:18px; }
+}
+@media(prefers-reduced-motion:reduce) { .vinyl-record.playing { animation:none; } }
+
+
+/* VINYL REVEAL — refined motion and mobile-safe composition */
+.player-layout {
+  gap: clamp(160px, 15vw, 180px);
+}
+.album-stack {
+  overflow: visible;
+  z-index: 0;
+}
+.vinyl-record {
+  z-index: 1;
+  width: 84%;
+  left: 18%;
+  top: 8%;
+  opacity: .98;
+  transition: left .95s cubic-bezier(.22,.75,.25,1),
+              box-shadow .8s ease;
+  background:
+    radial-gradient(ellipse at 28% 22%, rgba(255,255,255,.11), transparent 34%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(210,190,151,.16) 0 1px, rgba(0,0,0,0) 1px 4px),
+    radial-gradient(circle, #282522 0 28%, #090909 29% 100%);
+}
+.album-wrap {
+  position: relative;
+  z-index: 2;
+  transform: rotate(-1.3deg);
+  transform-origin: 52% 50%;
+  transition: transform .95s cubic-bezier(.22,.75,.25,1),
+              box-shadow .95s ease;
+}
+.album-stack.playing .vinyl-record {
+  left: 58%;
+  box-shadow: 13px 16px 0 rgba(37,20,13,.25), 0 25px 42px rgba(40,20,12,.25);
+}
+.album-stack.playing .album-wrap {
+  transform: translateX(-3.5%) rotate(-4.5deg);
+  box-shadow: 10px 12px 0 rgba(92,58,39,.14), 0 26px 48px rgba(77,48,31,.17);
+}
+.vinyl-record.playing {
+  animation: vinylSpin 1.82s linear infinite;
+}
+@keyframes vinylSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@media(max-width:760px) {
+  .player-layout { gap: 35px; }
+  .album-stack {
+    width: min(62vw, 300px);
+    margin: 0 auto;
+  }
+  .album-wrap { width: 100%; }
+  .vinyl-record {
+    width: 84%;
+    left: 18%;
+    top: 8%;
+  }
+  .album-stack.playing .vinyl-record { left: 58%; }
+  .album-stack.playing .album-wrap {
+    transform: translateX(-3%) rotate(-4.5deg);
+  }
+}
+@media(max-width:360px) {
+  .album-stack { width: min(60vw, 260px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .vinyl-record.playing { animation: none; }
+  .album-wrap, .vinyl-record { transition: none; }
+}
+
+</style>
+</head>
+
+<body>
+
+
+
+<nav>
+  <a href="index.html" class="logo">BEYOND.STARS</a>
+</nav>
+
+<main>
+
+  <div class="top-label">
+    <span>✳ &nbsp; ARCHIVE NO. 003 &nbsp; / &nbsp; THE LISTENING ROOM</span>
+  </div>
+
+  <!-- MUSIC PLAYER -->
+
+  <section class="player-layout">
+
+    <div class="album-stack" id="albumStack">
+      <div class="vinyl-record" id="vinylRecord" aria-hidden="true">
+        <div class="vinyl-label">BEYOND.STARS <strong>Loving Machine</strong> 45 RPM</div>
+        <span class="vinyl-spindle"></span>
+      </div>
+      <div class="album-wrap">
+      <div class="album-art" id="albumArt">
+        <img src="lovingmachine.jpeg" alt="Loving Machine artwork">
+      </div>
+      </div>
+    </div>
+
+    <div class="song-details">
+
+      <div class="song-type">
+        ✦ &nbsp; A LITTLE RECORD FROM THE COLLECTION
+      </div>
+
+      <h1>Loving<br>Machine</h1>
+
+      <div class="artist">TV Girl</div>
+
+      <p class="song-description">
+        Somewhere between affection and artificial perfection,
+        a curious story unfolds. A little page from our record collection,
+        kept between ticket stubs, handwritten notes and old memories.
+      </p>
+
+      <div class="stamp-row" aria-label="Record details">
+        <span class="stamp">✳ INDIE POP</span>
+        <span class="stamp">NO. 003 — Loving Machine</span>
+        <span class="stamp">PLAY IT AGAIN</span>
+      </div>
+
+      <div class="player-controls">
+
+        <div class="time-row">
+          <span id="currentTime">0:00</span>
+          <span id="duration">0:00</span>
+        </div>
+
+        <div class="progress-track">
+          <input
+            class="seek-bar"
+            id="seekBar"
+            type="range"
+            min="0"
+            max="100"
+            value="0"
+            step="0.1"
+            aria-label="Seek through song"
+            aria-valuetext="0:00"
+          >
+        </div>
+
+        <div class="controls">
+          <button
+            class="play-button"
+            id="playButton"
+            aria-label="Play song"
+          >▶</button>
+
+          <span class="play-label" id="playLabel">
+            PLAY SONG
+          </span>
+
+          <div class="seek-buttons" aria-label="Skip through song">
+            <button class="seek-button" id="back10" type="button" aria-label="Back 10 seconds">↶ 10s</button>
+            <button class="seek-button" id="forward10" type="button" aria-label="Forward 10 seconds">10s ↷</button>
+          </div>
+        </div>
+
+      </div>
+
+      <a href="rhythmlovingmachine.html" class="rhythm-button">
+        <span>✦</span>
+        PLAY RHYTHM GAME
+        <span>↗</span>
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- ORIGINAL STORY CAPTIONS -->
+
+  <section class="lyrics-section">
+
+    <div class="lyrics-heading">
+      <div class="eyebrow">
+        THE LYRIC TIMELINE
+      </div>
+
+      <h2>Follow the <i>words.</i></h2>
+
+      <p>
+        Not the lyrics themselves, but little thoughts
+        inspired by the song's story.
+        Let each moment unfold with the music.
+      </p>
+    </div>
+
+    <div class="lyrics-display" aria-live="polite">
+
+      <div class="lyric-section-label" id="sectionLabel">
+        LYRIC 01
+      </div>
+
+      <div class="lyric-line visible" id="lyricLine">
+        EDIT THIS LYRIC IN THE SCRIPT
+      </div>
+
+      <div class="lyric-subline visible" id="lyricSubline">
+        Replace the placeholder text with your own lyrics.
+      </div>
+
+      <div class="lyric-progress-note" id="lyricNote">
+        LYRIC CUE 01
+      </div>
+
+    </div>
+
+  </section>
+
+  <div class="decor-strip" aria-hidden="true">
+    <span>✂ KEEP THIS LITTLE MEMORY</span><span class="rule"></span><span>VOL. 01 &nbsp; • &nbsp; 2026</span>
+  </div>
+
+  <div class="bottom-note">
+    MADE OF PAPER, MUSIC & LITTLE DETAILS. ✳
+  </div>
+
+</main>
+
+<footer>
+  BEYOND.STARS &nbsp; ✦ &nbsp; BY : Ra
+</footer>
+
+<!-- AUDIO -->
+<audio id="songAudio" preload="metadata">
+  <source src="lovingmachine.mpeg" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* =========================
+   MUSIC PLAYER
+========================= */
+
+const audio = document.getElementById("songAudio");
+const playButton = document.getElementById("playButton");
+const playLabel = document.getElementById("playLabel");
+const currentTime = document.getElementById("currentTime");
+const duration = document.getElementById("duration");
+const seekBar = document.getElementById("seekBar");
+const back10 = document.getElementById("back10");
+const forward10 = document.getElementById("forward10");
+const albumArt = document.getElementById("albumArt");
+const vinylRecord = document.getElementById("vinylRecord");
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return "0:00";
+
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+playButton.addEventListener("click", async () => {
+
+  if (audio.paused) {
+
+    try {
+      await audio.play();
+    } catch (error) {
+      playLabel.textContent = "AUDIO UNAVAILABLE";
+    }
+
+  } else {
+    audio.pause();
+  }
+
+});
+
+audio.addEventListener("play", () => {
+  playButton.textContent = "Ⅱ";
+  playButton.setAttribute("aria-label", "Pause song");
+  playLabel.textContent = "NOW PLAYING";
+  albumArt.classList.add("playing");
+  vinylRecord.classList.add("playing");
+  document.getElementById("albumStack").classList.add("playing");
+});
+
+audio.addEventListener("pause", () => {
+  playButton.textContent = "▶";
+  playButton.setAttribute("aria-label", "Play song");
+  playLabel.textContent = "PAUSED";
+  albumArt.classList.remove("playing");
+  vinylRecord.classList.remove("playing");
+  document.getElementById("albumStack").classList.remove("playing");
+});
+
+function syncSeekBar() {
+  if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+  const percentage = (audio.currentTime / audio.duration) * 100;
+  seekBar.value = percentage;
+  seekBar.style.setProperty("--seek-progress", percentage + "%");
+  seekBar.setAttribute("aria-valuetext", formatTime(audio.currentTime));
+}
+
+function seekTo(seconds) {
+  if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+  audio.currentTime = Math.max(0, Math.min(audio.duration, seconds));
+  currentTime.textContent = formatTime(audio.currentTime);
+  syncSeekBar();
+  updateLyrics(audio.currentTime);
+}
+
+seekBar.addEventListener("input", () => {
+  if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+  seekTo((Number(seekBar.value) / 100) * audio.duration);
+});
+
+back10.addEventListener("click", () => seekTo(audio.currentTime - 10));
+forward10.addEventListener("click", () => seekTo(audio.currentTime + 10));
+
+audio.addEventListener("loadedmetadata", () => {
+  duration.textContent = formatTime(audio.duration);
+  syncSeekBar();
+  updateLyrics(audio.currentTime);
+});
+
+audio.addEventListener("timeupdate", () => {
+  currentTime.textContent = formatTime(audio.currentTime);
+  syncSeekBar();
+  updateLyrics(audio.currentTime);
+});
+
+audio.addEventListener("seeked", () => updateLyrics(audio.currentTime));
+
+audio.addEventListener("ended", () => {
+  currentTime.textContent = formatTime(audio.duration);
+  syncSeekBar();
+});
+
+
+/* =========================
+   EDITABLE LYRIC CUES
+
+   Replace each text value with the lyric line you want.
+   Times are cue points in seconds for this audio file.
+   Fine-tune a time value if your copy has a slightly
+   different intro or vocal phrasing.
+========================= */
+
+const lyricCues = [
+  { time: 0.0, text: "..." },
+  { time: 10.4, text: "Here she comes walking down the street" },
+  { time: 15.2, text: "Maddie Klein and her fabulous loving machine" },
+  { time: 21.1, text: "In the place where I used to be" },
+  { time: 25.2, text: "He almost looks like a human being" },
+  { time: 31.9, text: "And here she comes walking down the street" },
+  { time: 36.6, text: "Maddie Klein sure loves her little loving machine" },
+  { time: 42.1, text: "Sometimes he holds her hand too tight" },
+  { time: 47.3, text: "Ooh, but that's alright" },
+  { time: 52.8, text: "'Cause he'll never leave" },
+  { time: 57.9, text: "No, he'll never leave" },
+  { time: 62.0, text: "Will he ever pull her hair like she likes?" },
+  { time: 68.6, text: "No, but that's alright" },
+  { time: 71.8, text: "Maddie Klein and her fabulous loving machine" },
+  { time: 75.8, text: "..." },
+  { time: 84.8, text: "There they go, walking up the street" },
+  { time: 89.8, text: "She'll take him home, shut him down, and she'll go to sleep" },
+  { time: 95.4, text: "And that's just the way that it's got to be" },
+  { time: 99.3, text: "She can't get him wet, or he'll overheat" },
+  { time: 106.7, text: "And who really cares about a little rust" },
+  { time: 111.2, text: "If Maddie Klein's got herself a little boy she can trust?" },
+  { time: 116.8, text: "Sometimes she misses the flesh and bone" },
+  { time: 120.9, text: "But they only wanna screw her, and leave her alone" },
+  { time: 124.0, text: "..." },
+  { time: 127.5, text: "But he'll never leave" },
+  { time: 132.8, text: "No, he'll never leave" },
+  { time: 137.2, text: "Will he ever smack her ass like she likes?" },
+  { time: 142.2, text: "Will he ever make her laugh late at night?" },
+  { time: 148.3, text: "No, but he'll never leave" },
+  { time: 153.9, text: "When he gets obsolete" },
+  { time: 158.6, text: "She can always just throw him away" },
+  { time: 163.4, text: "And get a new one" },
+  { time: 165.3, text: "But that's okay" },
+  { time: 167.6, text: "She'll love him the same" },
+  { time: 169.7, text: "As her fabulous loving machine" },
+  { time: 172.4, text: "..." },
+  { time: 174.4, text: "you know what?" },
+  { time: 177.9, text: "I really did write these lyrics" },
+  { time: 179.8, text: "Because I know you like this song" },
+  { time: 183.4, text: "And... I don't even know why I'm doing this" },
+  { time: 186.8, text: "..." },
+  { time: 188.4, text: "But I did wholeheartedly" },
+  { time: 191.6, text: "Even though I know you might not even like it" },
+  { time: 191.8, text: "..." },
+  { time: 193.7, text: "And I still too scared to admit how I feel" },
+  { time: 196.7, text: "But I'm happy if you're happy :D" },
+];
+
+const sectionLabel = document.getElementById("sectionLabel");
+const lyricLine = document.getElementById("lyricLine");
+const lyricSubline = document.getElementById("lyricSubline");
+const lyricNote = document.getElementById("lyricNote");
+
+let lastLyricIndex = -1;
+let lyricSwapTimer;
+
+function updateLyrics(time) {
+  let activeIndex = 0;
+
+  for (let i = 0; i < lyricCues.length; i++) {
+    if (time >= lyricCues[i].time) activeIndex = i;
+    else break;
+  }
+
+  if (activeIndex === lastLyricIndex) return;
+  lastLyricIndex = activeIndex;
+
+  const cue = lyricCues[activeIndex];
+
+  clearTimeout(lyricSwapTimer);
+  lyricLine.classList.remove("visible");
+  lyricSubline.classList.remove("visible");
+
+  lyricSwapTimer = setTimeout(() => {
+    sectionLabel.textContent =
+      "LYRIC " + String(activeIndex + 1).padStart(2, "0");
+    lyricLine.textContent = cue.text;
+    lyricSubline.textContent = "";
+    lyricNote.textContent =
+      "CUE " + String(activeIndex + 1).padStart(2, "0") +
+      " / " + String(lyricCues.length).padStart(2, "0") +
+      "  •  " + formatTime(cue.time);
+
+    lyricLine.classList.add("visible");
+  }, 160);
+}
+
+// Show the first cue as soon as the page loads.
+updateLyrics(0);
+
+// Keep captions aligned when the audio plays, pauses, or is scrubbed.
+audio.addEventListener("timeupdate", () => updateLyrics(audio.currentTime));
+audio.addEventListener("seeked", () => updateLyrics(audio.currentTime));
+audio.addEventListener("loadedmetadata", () => updateLyrics(audio.currentTime));
+
+</script>
+
+</body>
+</html>
